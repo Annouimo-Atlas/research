@@ -1,4 +1,17 @@
 ["."]
 name = "个人学习与研究"
+columns = ["数学分析"]
 files."README.md" = { name = "研究空间" }
 files."AGENTS.md" = { name = "研究协作约定" }
+
+["数学分析"]
+name = "数学分析"
+description = "围绕实际做题中的疑问，积累概念、推导、反例与方法比较。"
+files."弧长.md" = { name = "弧长", description = "从微小位移统一理解三种弧长公式。" }
+files."反常积分.md" = { name = "反常积分", description = "敛散性、判别法的条件与原理、绝对和条件收敛。" }
+files."黎曼可积性.md" = { name = "黎曼可积性", description = "达布准则与三类可积性证明。" }
+files."变上限积分与极限.md" = { name = "变上限积分与极限", description = "直接积分、洛必达、渐近等价与泰勒展开的比较。" }
+
+["records"]
+name = "阶段研究记录"
+description = "按研究历程保留阶段认识、决策和接续问题。"
