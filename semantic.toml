@@ -1,0 +1,4 @@
+["."]
+name = "个人学习与研究"
+files."README.md" = { name = "研究空间" }
+files."AGENTS.md" = { name = "研究协作约定" }
