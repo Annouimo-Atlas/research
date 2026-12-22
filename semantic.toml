@@ -1,4 +1,9 @@
 ["."]
 name = "个人学习与研究"
+columns = ["线性代数"]
 files."README.md" = { name = "研究空间" }
 files."AGENTS.md" = { name = "研究协作约定" }
+
+["线性代数"]
+name = "线性代数"
+files."讲稿.md" = { name = "从线性组合到线性映射", description = "独立复述与启动会四幕演示整合形成的阶段讲稿，暂以文字维护，可视化按需补充。" }
