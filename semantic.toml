@@ -14,6 +14,8 @@ files."变上限积分与极限.md" = { name = "变上限积分与极限", descr
 
 files."Taylor 余项与连续延拓.md" = { name = "Taylor 余项与连续延拓", description = "余项的不同描述、连续延拓与复合函数展开的阶数控制。" }
 
+files."知识体系（期末复习版）.md" = { name = "数学分析知识体系（期末复习版）", description = "依据期中、期末考点建立暂定专题总览，保留完整考试范围供后续调整。" }
+
 ["records"]
 name = "阶段研究记录"
 description = "按研究历程保留阶段认识、决策和接续问题。"
