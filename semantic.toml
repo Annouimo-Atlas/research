@@ -2,3 +2,11 @@
 name = "个人学习与研究"
 files."README.md" = { name = "研究空间" }
 files."AGENTS.md" = { name = "研究协作约定" }
+
+["信息论"]
+name = "信息论"
+files."知识体系.md" = { name = "信息论知识体系" }
+
+["records"]
+name = "研究记录"
+files."2026-12-26-信息论学习.md" = { name = "信息论学习" }
