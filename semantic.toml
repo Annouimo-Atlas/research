@@ -1,6 +1,6 @@
 ["."]
 name = "个人学习与研究"
-columns = ["数学分析", "线性代数"]
+columns = ["数学分析", "线性代数", "信息论"]
 files."README.md" = { name = "研究空间" }
 files."AGENTS.md" = { name = "研究协作约定" }
 
@@ -24,5 +24,13 @@ files."Taylor 余项与连续延拓.md" = { name = "Taylor 余项与连续延拓
 files."知识体系（期末复习版）.md" = { name = "数学分析知识体系（期末复习版）", description = "依据期中、期末考点建立暂定专题总览，保留完整考试范围供后续调整。" }
 
 ["records"]
+files."2026-12-28-学习方法回顾.md" = { name = "三次学习的阶段回顾" }
 name = "阶段研究记录"
 description = "按研究历程保留阶段认识、决策和接续问题。"
+files."2026-12-26-信息论学习.md" = { name = "信息论学习" }
+
+["信息论"]
+name = "信息论"
+files."知识体系.md" = { name = "信息论知识体系" }
+files."讲解实施方案.md" = { name = "信息论讲解试点" }
+
