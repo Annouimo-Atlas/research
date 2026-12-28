@@ -6,6 +6,7 @@ files."AGENTS.md" = { name = "研究协作约定" }
 ["信息论"]
 name = "信息论"
 files."知识体系.md" = { name = "信息论知识体系" }
+files."讲解实施方案.md" = { name = "信息论讲解试点" }
 
 ["records"]
 name = "研究记录"
