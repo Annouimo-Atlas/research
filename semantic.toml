@@ -1,6 +1,6 @@
 ["."]
 name = "个人学习与研究"
-columns = ["数学分析", "线性代数", "信息论"]
+columns = ["复变函数与积分变换"]
 files."README.md" = { name = "研究空间" }
 files."AGENTS.md" = { name = "研究协作约定" }
 
@@ -34,3 +34,7 @@ name = "信息论"
 files."知识体系.md" = { name = "信息论知识体系" }
 files."讲解实施方案.md" = { name = "信息论讲解试点" }
 
+
+["复变函数与积分变换"]
+name = "复变函数与积分变换"
+files."README.md" = { name = "第一轮探索方向" }
