@@ -1,0 +1,61 @@
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>一根弦的两套坐标</title>
+<style>
+body{max-width:760px;margin:3vh auto;padding:0 14px;background:#f7f5eb;color:#163543;font:17px/1.65 system-ui}
+h1{font-size:1.55em}main{background:white;padding:14px;border-radius:14px}button{font:inherit;background:#e0e9e6;border:none;border-radius:8px;padding:7px 10px;color:inherit;cursor:pointer}button.active,#run{background:#135c58;color:white}svg,input{width:100%}input{accent-color:#166960}output{display:block;font-variant-numeric:tabular-nums}small{color:#466674}nav{display:flex;gap:6px}nav button{flex:1}
+</style>
+<small>函数的表示与分解　/　固定两端的理想弦</small>
+<h1>弦上一个尖角，藏着哪些振动？</h1>
+<nav><button>① 取样</button><button>② 叠加</button><button>③ 松手</button></nav>
+<p id="intro"></p>
+<main>
+<svg viewBox="0 0 660 312" aria-label="初始折线和当前弦形">
+<path d="M30 36V276M630 36V276M30 156H630" fill="none" stroke="#b0c2c0" stroke-width="2"/>
+<path id="target" fill="none" stroke="#ce6427" stroke-dasharray="7 5" stroke-width="4"/>
+<path id="wave" fill="none" stroke="#076f77" stroke-width="4" stroke-linejoin="round"/>
+<g id="dots"></g>
+<g font-size="19" text-anchor="middle" fill="#163543"><text x="30" y="303">0</text><text x="330" y="303">½</text><text x="630" y="303">1</text></g>
+</svg>
+<output></output>
+<label id="label" for="slide"></label><input id="slide" type="range" min="0" max="1000">
+<div id="tools"><button id="run">播放</button> <button id="reset">回到起点</button></div>
+</main>
+<p id="tip"></p>
+<script>
+const $=s=>document.querySelector(s), tabs=[...document.querySelectorAll('nav button')],r=$('#slide'),pi=Math.PI
+let scene,frame
+const target=x=>1-Math.abs(2*x-1)
+function path(fn){return Array.from({length:601},(_,i)=>(i?'L':'M')+(30+i)+' '+(156-110*fn(i/600))).join(' ')}
+$('#target').setAttribute('d',path(target))
+function draw(){
+ const k=+r.value,t=scene===2?k/1000:0,N=scene===2?31:2*k-1
+ let y
+ if(scene===0){
+  const a=k/1000
+  y=x=>target(x)+a*.24*Math.sin(8*pi*x)*Math.sin(2*pi*x)
+  $('#dots').innerHTML=[0,.25,.5,.75,1].map(x=>'<circle cx="'+(30+600*x)+'" cy="'+(156-110*target(x))+'" r="7" fill="#163543"/>').join('')
+  $('output').textContent='五个读数始终为 0，0.5，1，0.5，0'
+ }else{
+  $('#dots').innerHTML=''
+  const modes=[]
+  for(let n=1;n<=N;n+=2)modes.push([n,8/(pi*n)**2*Math.sin(n*pi/2)*Math.cos(2*pi*n*t)])
+  y=x=>modes.reduce((s,[n,b])=>s+b*Math.sin(n*pi*x),0)
+  $('output').textContent=(scene===1?'叠加 '+k+' 个奇数阶模式，最高第 '+N+' 阶':'经过 '+t.toFixed(3)+' 个基频周期')+'　中点高度 '+y(.5).toFixed(3)
+ }
+ $('#wave').setAttribute('d',path(y))
+}
+function stop(){cancelAnimationFrame(frame);frame=0;$('#run').textContent='播放'}
+function start(){stop();r.max=scene===1?16:1000;r.min=scene===1?1:0;r.value=r.min;draw()}
+tabs.forEach((b,i)=>b.onclick=()=>{
+ scene=i;tabs.forEach(a=>a.classList.toggle('active',a===b))
+ $('#intro').textContent=['橙虚线是原弦。只记录五个黑点，能确定中间的形状吗？拖动滑块，试着改变青线。','橙虚线仍是原弦。青线从一个正弦波开始。逐个加入第 3、5、7…阶模式，观察哪里最难贴合。','保持刚才的 16 个模式，只让时间前进。橙虚线留下作对照，青线表示松手后的近似弦形。'][i]
+ $('#label').textContent=['改变采样点之间的形状','保留的模式数','时间'][i]
+ $('#tip').textContent=['两条不同的弦形可以有相同的读数。如果预先知道相邻点间是直线，才可以直接连线。','中点高度依次增加，尽管展开系数正负交替。第 3 阶正弦在中点本来就朝下。','停在四分之一周期。整根弦几乎水平，却仍在运动。只看瞬时位置并不足以预测未来。'][i]
+ $('#run').hidden=i!==2;start()
+})
+r.oninput=()=>{stop();draw()};$('#reset').onclick=start
+$('#run').onclick=()=>{if(frame)return stop();let a=performance.now(),v=+r.value%1000;$('#run').textContent='暂停'
+ function tick(now){r.value=v+(now-a)/10;draw();if(+r.value<1000)frame=requestAnimationFrame(tick);else stop()}
+ frame=requestAnimationFrame(tick)}
+tabs[0].click()
+</script></html>
