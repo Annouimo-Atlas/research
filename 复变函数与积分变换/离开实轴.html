@@ -1,0 +1,59 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>离开实轴 · 一对反向旋转的点</title>
+<style>
+*{box-sizing:border-box}body{max-width:750px;margin:3vh auto;padding:0 14px;background:#f6f4eb;color:#183642;font:17px/1.6 system-ui}h1{font-size:1.5em;margin:.5em 0}nav,footer{display:flex;gap:5px}button{cursor:pointer;border:0;border-radius:9px;background:#e1e7df;color:inherit;padding:10px;font:inherit}nav button{flex:1;padding:8px 1px;font-size:15px}.active,#play{background:#125c59;color:white}main{background:white;border:1px solid #deddd5;border-radius:18px;padding:14px}svg{width:100%;display:block}input{width:100%;accent-color:#146562}output{display:block;font-variant-numeric:tabular-nums;margin:8px 0}small{color:#416374}footer{margin-top:10px}#tip{border-left:3px solid #ce732a;padding-left:12px}
+</style>
+<small>复数与复映射　/　可拖动演示</small>
+<nav><button>① 指数与对数</button><button>② 实数余弦</button><button>③ 虚数余弦</button></nav>
+<h1></h1><p id="intro"></p>
+<main>
+<svg viewBox="0 0 600 326" role="img" aria-label="指数与余弦的轨迹"></svg>
+<output></output>
+<input type="range" min="0" max="1000" value="0" aria-label="演示进度">
+<footer><button id="play">播放</button><button id="reset">回到起点</button><button id="half">半程</button><button id="end">终点</button></footer>
+</main><p id="tip"></p>
+<script>
+const $=q=>document.querySelector(q),r=$('input'),tabs=[...document.querySelectorAll('nav button')]
+const blue='#1069ad',red='#bd4a16',grid='#cadbd9',ink='#153742',green='#007565'
+const notes=[
+ ['竖直走一步，为什么变成转弯？','左边沿虚轴向上走，右边的蓝点从 1 出发。橙箭头是它此刻的速度。','点「终点」。右边回到 1，左边却从 0 走到了 2πi。只看右边的位置，能找回左边的高度吗？'],
+ ['两个点反着转，中点怎么走？','同一复平面上，蓝点是 exp(it)，橙点是 exp(−it)。黑色菱形是它们的中点。','两点到实轴的距离相同，一上一下。中点只能在 −1 和 1 之间来回。两点重合时只看得见菱形。'],
+ ['把输入 t 换成 it，会怎样？','蓝点变为 exp(−t)，橙点变为 exp(t)。仍然取中点。虚线圆是上一幕的单位圆，横轴范围已扩大。','点「终点」。橙点到 4，蓝点到 1/4，中点到 2.125。两点距离原点的乘积始终是 1。']]
+let m=0,frame=0,s
+function line(a,b,x,y,c=grid,w=2){s+='<line x1="'+a+'" y1="'+b+'" x2="'+x+'" y2="'+y+'" stroke="'+c+'" stroke-width="'+w+'"/>'}
+function text(x,y,t,c=ink){s+='<text x="'+x+'" y="'+y+'" font-size="20" text-anchor="middle" fill="'+c+'">'+t+'</text>'}
+function dot(x,y,c){s+='<circle cx="'+x+'" cy="'+y+'" r="8" fill="'+c+'"/>'}
+function draw(){
+ s='';const p=r.value/1000,t=p*(m===2?Math.log(4):2*Math.PI)
+ const X=[396,300,150][m],Y=159,R=m===2?101:116
+ line(X-R-24,Y,m===2?582:X+R+25,Y);line(X,17,X,302)
+ s+='<circle cx="'+X+'" cy="'+Y+'" r="'+R+'" fill="none" stroke="'+grid+'" stroke-width="2" stroke-dasharray="5 4"/>'
+ for(let i=-1;i<=(m===2?4:1);i++){line(X+i*R,Y-5,X+i*R,Y+5,ink);text(X+i*R,Y+33,i)}
+ const x=X+R*Math.cos(t),y=Y-R*Math.sin(t)
+ if(!m){
+  line(100,43,100,275,grid,5);line(100,275,100,275-232*p,blue,5)
+  for(let j=0;j<3;j++)text(52,282-116*j,['0','πi','2πi'][j])
+  dot(100,275-232*p,blue);text(203,157,'→');text(100,315,'输入 z');text(X,315,'输出 exp(z)')
+  line(X,Y,x,y,blue,3)
+  const u=-Math.sin(t),v=-Math.cos(t),a=x+56*u,b=y+56*v
+  line(x,y,a,b,red,4)
+  for(let k of [-1,1])line(a,b,a-12*u+k*6*v,b-12*v-k*6*u,red,4)
+  dot(x,y,blue)
+  $('output').textContent='上升 '+ +(2*p).toFixed(3)+'π　转过 '+ +(360*p).toFixed(1)+'°'
+ }else{
+  const A=m===1?x:X+R*Math.exp(-t),B=m===1?x:X+R*Math.exp(t),H=m===1?y:Y,M=(A+B)/2
+  line(A,H,B,2*Y-H,green,3);dot(A,H,blue);dot(B,2*Y-H,red)
+  s+='<rect x="'+(M-8)+'" y="151" width="16" height="16" transform="rotate(45 '+M+' 159)" fill="'+ink+'" stroke="white" stroke-width="2"/>'
+  text(300,316,'◆  两点的中点')
+  $('output').textContent='t = '+t.toFixed(3)+'　'+(m===1?'cos(t)':'cos(it)')+' = '+ +((M-X)/R).toFixed(4)
+ }
+ $('svg').innerHTML=s
+}
+function stop(){cancelAnimationFrame(frame);frame=0;$('#play').textContent='播放'}
+function seek(n){stop();r.value=n;draw()}
+tabs.forEach((b,i)=>b.onclick=()=>{m=i;tabs.forEach(t=>t.classList.toggle('active',t===b));['h1','#intro','#tip'].forEach((q,j)=>$(q).textContent=notes[i][j]);seek(0)})
+$('#play').onclick=()=>{if(frame)return stop();let v=+r.value%1000,start=performance.now();$('#play').textContent='暂停'
+ function tick(now){r.value=v+(now-start)/9;draw();if(+r.value<1000)frame=requestAnimationFrame(tick);else stop()}
+ frame=requestAnimationFrame(tick)}
+r.oninput=()=>seek(r.value);$('#half').onclick=()=>seek(500);$('#end').onclick=()=>seek(1000);$('#reset').onclick=()=>seek(0);tabs[0].click()
+</script></html>

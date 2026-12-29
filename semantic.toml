@@ -43,3 +43,4 @@ files."两支箭头.html" = { name = "复映射的局部位移实验" }
 files."方向对照.html" = { name = "方向对照旧实验" }
 files."指数映射.svg" = { name = "指数映射的两条竖线和重合边界" }
 files."圆环.html" = { name = "同一条等温线的两种坐标" }
+files."离开实轴.html" = { name = "指数、余弦与对数的复延拓实验" }
