@@ -1,6 +1,6 @@
 ["."]
 name = "个人学习与研究"
-columns = ["复变函数与积分变换"]
+columns = ["数学分析", "线性代数", "信息论", "复变函数与积分变换"]
 files."README.md" = { name = "研究空间" }
 files."AGENTS.md" = { name = "研究协作约定" }
 
