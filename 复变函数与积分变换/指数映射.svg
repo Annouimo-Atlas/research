@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 490" font-family="system-ui,sans-serif" fill="#153345" font-size="19" text-anchor="middle">
+<title>指数映射：沿两条竖线向上走，分别描出内圆与外圆</title>
+<rect width="820" height="490" fill="#f6f5ed"/>
+<text x="184" y="36">输入　x + iy</text>
+<text x="590" y="36">输出　exp(x + iy)</text>
+<g fill="none" stroke="#9eb6b6" stroke-width="1.5">
+  <path d="M124 70H244V410H124Z M164 70V410 M204 70V410 M124 155H244 M124 240H244 M124 325H244"/>
+  <g transform="translate(590 240)">
+    <circle r="85"/><circle r="107.093"/><circle r="134.929"/><circle r="170"/>
+    <path d="M-170 0H-85 M0 85V170 M0 -85V-170"/>
+  </g>
+  <path stroke="#007a76" stroke-width="4" d="M124 70H244 M124 410H244 M675 240H760"/>
+</g>
+<text x="84" y="76">2π</text><text x="84" y="246">π</text><text x="84" y="416">0</text>
+<text x="124" y="436">0</text><text x="244" y="436">ln 2</text>
+<text x="590" y="246">0</text><text x="675" y="267">1</text><text x="760" y="267">2</text>
+<text x="332" y="248" font-size="36">→</text>
+<text x="184" y="473" font-size="16">横向拉宽以便观察</text>
+<text x="590" y="473" font-size="16">两条绿色边的像重合</text>
+<!-- 每次移动 5 秒，停 2 秒；换边时重置角度。 -->
+<g fill="#c34624">
+  <circle r="8">
+    <animate attributeName="cx" values="124;244" calcMode="discrete" dur="14s" repeatCount="indefinite"/>
+    <animate attributeName="cy" values="410;70;70" keyTimes="0;0.7142857;1" dur="7s" repeatCount="indefinite"/>
+  </circle>
+  <g transform="translate(590 240)">
+    <g>
+      <animateTransform attributeName="transform" type="rotate" values="0;-360;-360" keyTimes="0;0.7142857;1" dur="7s" repeatCount="indefinite"/>
+      <circle r="8"><animate attributeName="cx" values="85;170" calcMode="discrete" dur="14s" repeatCount="indefinite"/></circle>
+    </g>
+  </g>
+</g>
+</svg>

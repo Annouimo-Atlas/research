@@ -1,0 +1,40 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>圆环上的 50 ℃ 在哪里？</title>
+<style>
+body{max-width:720px;margin:4vh auto;padding:0 16px;background:#faf8ef;color:#183d48;font:17px/1.65 system-ui}
+h1{font-size:1.55em}svg{width:100%;font-size:18px}input{width:100%;accent-color:#00726a}button{background:#16555c;color:white;padding:9px;border:0;border-radius:7px;font:inherit;margin:4px 0}output{display:block;font-weight:bold}small{color:#466971}
+</style>
+<h1>圆环上的 50 ℃ 在哪里？</h1>
+先点「半径中点」，再点「温度中点」。白圈标出所有与探针同温的点。右边把圆环沿虚线剪开，摊成对数坐标图。
+<svg viewBox="0 0 660 390" aria-label="圆环上的白色等温圆对应右图白色竖线，两个黑点表示同一支探针">
+<defs>
+<linearGradient id="g"><stop stop-color="#17508b"/><stop offset=".5" stop-color="#037c75"/><stop offset="1" stop-color="#c34a1d"/></linearGradient>
+<radialGradient id="r"><stop offset=".25" stop-color="#17508b"/><stop offset=".354" stop-color="#156981"/><stop offset=".5" stop-color="#037c75"/><stop offset=".707" stop-color="#75664b"/><stop offset="1" stop-color="#c34a1d"/></radialGradient>
+</defs>
+<g text-anchor="middle" fill="#183d48"><text x="170" y="26">原来的圆环</text><text x="511" y="26">横坐标 ln r</text>
+<circle cx="170" cy="200" r="148" fill="url(#r)"/><circle cx="170" cy="200" r="37" fill="#faf8ef"/>
+<rect x="395" y="52" width="232" height="296" fill="url(#g)"/>
+<path d="M207 200H318 M395 52H627 M395 348H627" stroke="white" stroke-dasharray="6 5" stroke-width="3"/>
+<text x="170" y="206">0 ℃</text><text x="170" y="377">外缘 100 ℃</text>
+<text x="395" y="377">0</text><text x="511" y="377">ln 2</text><text x="627" y="377">ln 4</text>
+<text x="367" y="58">2π</text><text x="367" y="206">π</text><text x="367" y="348">0</text>
+</g>
+<g stroke="white" stroke-width="3" fill="none"><circle id="ring" cx="170" cy="200"/><line id="line" y1="52" y2="348"/>
+<g fill="#102433"><circle id="a" r="8"/><circle id="b" r="8"/></g></g></svg>
+<output></output>
+<label>改变半径 r<input id="radius" type="range" min="1" max="4" step=".001" value="2.5"></label>
+<button onclick="setR(2.5)">半径中点</button> <button onclick="setR(2)">温度中点</button>
+<p><label>只沿白圈移动探针（角度）<input id="angle" type="range" min="0" max="360" value="90"></label></p>
+<small>角度从右侧逆时针算起。右图的上下边是同一道切口，横纵比例为便于观察已调整。颜色仅作示意，读数采用均匀薄板的理想稳态解。</small>
+<script>
+const el=id=>document.getElementById(id)
+function setR(r){el('radius').value=r;draw()}
+function draw(){
+ const r=+el('radius').value,deg=+el('angle').value,t=deg*Math.PI/180,q=Math.log(r)/Math.log(4),x=395+232*q
+ function put(id,obj){for(const [k,v] of Object.entries(obj))el(id).setAttribute(k,v)}
+ put('ring',{r:37*r});put('line',{x1:x,x2:x})
+ put('a',{cx:170+37*r*Math.cos(t),cy:200-37*r*Math.sin(t)})
+ put('b',{cx:x,cy:348-296*deg/360})
+ document.querySelector('output').textContent='半径 '+r+'　角度 '+deg+'°　温度 '+(q*100).toFixed(1)+' ℃'
+}
+document.oninput=draw;draw()
+</script></html>

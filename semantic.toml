@@ -1,6 +1,6 @@
 ["."]
 name = "个人学习与研究"
-columns = ["数学分析", "线性代数", "信息论"]
+columns = ["数学分析", "线性代数", "信息论", "复变函数与积分变换"]
 files."README.md" = { name = "研究空间" }
 files."AGENTS.md" = { name = "研究协作约定" }
 
@@ -34,3 +34,15 @@ name = "信息论"
 files."知识体系.md" = { name = "信息论知识体系" }
 files."讲解实施方案.md" = { name = "信息论讲解试点" }
 
+
+["复变函数与积分变换"]
+name = "复变函数与积分变换"
+files."README.md" = { name = "主专题进度与实验入口" }
+files."知识体系.md" = { name = "复变函数与积分变换知识体系", description = "三个主专题首轮整理与十个可交叉的小专题" }
+files."两支箭头.html" = { name = "复映射的局部位移实验" }
+files."方向对照.html" = { name = "方向对照旧实验" }
+files."指数映射.svg" = { name = "指数映射的两条竖线和重合边界" }
+files."圆环.html" = { name = "同一条等温线的两种坐标" }
+files."离开实轴.html" = { name = "指数、余弦与对数的复延拓实验" }
+files."拨弦.html" = { name = "一根弦的取样、正弦展开与演化" }
+files."热扩散.html" = { name = "同一热扩散算子对不同空间频率的作用" }

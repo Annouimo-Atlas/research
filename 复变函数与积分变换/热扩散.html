@@ -1,0 +1,52 @@
+<!doctype html><html lang=zh><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>热怎样抹去细节</title>
+<style>
+body{max-width:780px;margin:auto;padding:18px;background:#f7f5eb;color:#173849;font:17px/1.6 system-ui}h1{font-size:1.55em;margin:8px 0}main{background:white;border-radius:14px;padding:14px}button{cursor:pointer;font:inherit;border:0;border-radius:7px;padding:8px;background:#dce9e7;color:inherit}button.active,#run{background:#135957;color:white}svg,input{width:100%}input{accent-color:#15655e}small{color:#436271}output{font-variant-numeric:tabular-nums}nav{display:flex;gap:6px}nav button{flex:1}article{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}meter{width:100%;height:15px}.scale{background:linear-gradient(90deg,#135baf,#faf0cc,#c53518);height:9px;border-radius:5px}
+</style>
+<small>算子、变换与系统　/　理想均匀细环</small>
+<h1>同样的温差，哪一种先消失？</h1>
+<nav><button>一圈一波</button><button>一圈四波</button><button>两波叠加</button></nav>
+<p>从黑点沿环顺时针读。右图把整圈摊开，虚线是初始温度，实线是现在的温度。两端是同一点。</p>
+<main>
+<svg viewBox="0 0 640 245" role="img" aria-label="金属环温度和沿环温度曲线">
+<g id="ring"></g><circle cx="118" cy="31" r="6" fill="#102b37"/>
+<path d="M292 31V211H620 M292 121H620" stroke="#849d9f" fill="none"/>
+<g fill="#153745" font-size="18" text-anchor="middle"><text x="263" y="38">90°</text><text x="263" y="127">50°</text><text x="263" y="216">10°</text><text x="292" y="234">0</text><text x="456" y="234">π</text><text x="610" y="234">2π</text></g>
+<path id="before" stroke="#ac7559" stroke-width="3" stroke-dasharray="5 5" fill="none"/>
+<path id="now" stroke="#056663" stroke-width="4" fill="none"/></svg>
+<div class="scale"></div><small style="display:flex;justify-content:space-between"><span>10 ℃</span><span>50 ℃</span><span>90 ℃</span></small>
+<p>一波振幅　<output></output><meter min="0" max="20"></meter>
+四波振幅　<output></output><meter min="0" max="20"></meter></p>
+<label>经过 <b></b> 秒</label><input type="range" min="0" max="1000" value="0" aria-label="时间，毫秒">
+<article><button id="run">播放</button><button id="zero">复位</button><button id="early">1/16 秒</button><button id="late">1 秒</button></article>
+</main><p>假设一波振幅用 1 秒减半。切换图形时保留当前时间，方便在同一时刻比较。播放比真实时间慢 12 倍。</p>
+<script>
+const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)],r=$('input'),run=$('#run')
+let m=0,frame
+const n=240,p=i=>i*2*Math.PI/n
+function point(i){return (118+90*Math.sin(p(i)))+' '+(121-90*Math.cos(p(i)))}
+$('#ring').innerHTML=Array.from({length:n},(_,i)=>'<path d="M'+point(i)+' L'+point(i+1)+'" stroke-linecap="round" stroke-width="30"/>').join('')
+const arcs=all('#ring path')
+function color(x){
+ const end=x<0?[19,91,175]:[197,53,24]
+ return 'rgb('+[250,240,204].map((a,j)=>Math.round(a+(end[j]-a)*Math.abs(x)/40)).join(',')+')'
+}
+function draw(){
+ const t=r.value/1000,a=m===1?0:20,b=m===0?0:20,A=a*2**(-t),B=b*2**(-16*t)
+ const temp=(i,u,v)=>u*Math.cos(p(i))+v*Math.cos(4*p(i))
+ function curve(u,v){return Array.from({length:n+1},(_,i)=>(i?'L':'M')+(292+328*i/n)+' '+(121-2.25*temp(i,u,v))).join(' ')}
+ arcs.forEach((el,i)=>el.setAttribute('stroke',color(temp(i,A,B))))
+ $('#now').setAttribute('d',curve(A,B));$('#before').setAttribute('d',curve(a,b))
+ $('b').textContent=t
+ all('output').forEach((e,i)=>{const v=i?B:A;e.textContent=+v.toFixed(5)+' ℃';all('meter')[i].value=v})
+}
+function pause(){cancelAnimationFrame(frame);frame=0;run.textContent='播放'}
+function seek(t){pause();r.value=t;draw()}
+all('nav button').forEach((e,i)=>e.onclick=()=>{pause();m=i;all('nav button').forEach(b=>b.classList.toggle('active',e===b));draw()})
+r.step='0.5';r.oninput=()=>seek(r.value)
+$('#zero').onclick=()=>seek(0);$('#early').onclick=()=>seek(62.5);$('#late').onclick=()=>seek(1000)
+run.onclick=()=>{if(frame)return pause();const t=performance.now(),v=+r.value%1000;run.textContent='暂停'
+ function tick(time){r.value=v+(time-t)/12;draw();if(+r.value<1000)frame=requestAnimationFrame(tick);else pause()}
+ frame=requestAnimationFrame(tick)}
+all('nav button')[0].click()
+</script></html>
