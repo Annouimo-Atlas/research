@@ -37,8 +37,8 @@ files."讲解实施方案.md" = { name = "信息论讲解试点" }
 
 ["复变函数与积分变换"]
 name = "复变函数与积分变换"
-files."README.md" = { name = "第一轮探索方向" }
-files."知识体系.md" = { name = "复变函数与积分变换知识体系", description = "三个主专题与十个可交叉的小专题，初稿" }
+files."README.md" = { name = "主专题进度与实验入口" }
+files."知识体系.md" = { name = "复变函数与积分变换知识体系", description = "三个主专题首轮整理与十个可交叉的小专题" }
 files."两支箭头.html" = { name = "复映射的局部位移实验" }
 files."方向对照.html" = { name = "方向对照旧实验" }
 files."指数映射.svg" = { name = "指数映射的两条竖线和重合边界" }
