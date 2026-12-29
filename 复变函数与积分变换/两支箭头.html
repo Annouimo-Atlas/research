@@ -1,41 +1,75 @@
-<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>两支箭头 · 复映射实验</title>
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>两支箭头 · 零导数下的运动</title>
 <style>
-*{box-sizing:border-box}body{background:#101c2b;color:#eef5ff;font:16px/1.6 system-ui;margin:auto;padding:4vw;max-width:1000px}small,label{color:#aec5d9}small{letter-spacing:3px}h1{font-size:clamp(22px,4vw,36px);margin:6px 0 18px}button{font:inherit;color:inherit;background:#203249;border:1px solid #40546c;border-radius:9px;padding:7px 13px;margin:3px;cursor:pointer}button.on,#play{background:#a2eedb;color:#102934}section{display:flex;gap:12px;margin:16px 0}article{background:#17283c;border-radius:15px;width:50%;padding:12px;text-align:center}canvas{width:100%;display:block}span{display:inline-block;margin-right:14px}input{accent-color:#73e3cd;width:100%}strong{color:#fdd38c}p{margin:10px 0}#read{font:16px/1.8 monospace;color:#a2eedb} @media(max-width:600px){article{padding:4px;font-size:13px}section{gap:4px}body{font-size:14px}}
+*{box-sizing:border-box}body{background:#f5f3eb;color:#172d38;margin:0 auto;padding:24px 14px;font:17px/1.6 system-ui;max-width:790px}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+header{color:#396361;letter-spacing:2px;font-size:14px}h1{font-size:clamp(22px,4vw,32px);margin:15px 0 8px}
+nav{margin:16px 0}button{cursor:pointer;border:none;border-radius:8px;background:#e2e6de;color:#27414c;font:inherit;padding:8px 14px}
+nav button{flex:1;padding:8px 2px;font-size:15px}button.active,#go{background:#145e5d;color:white}
+article{background:white;border-radius:16px;padding:16px;box-shadow:0 4px 20px #1b363409}
+svg{width:100%;display:block;font:17px system-ui;overflow:visible}#numbers{font-variant-numeric:tabular-nums;color:#9e431d;font-weight:600}
+input{width:100%;accent-color:#146462;margin:18px 0}p{margin:6px 0}#hint{margin-top:16px;border-left:3px solid #c68d41;padding-left:14px}
+a{color:#146462}details{margin-top:20px}small{color:#506575}@media(max-width:510px){article{padding:10px}svg{font-size:21px}body{font-size:15px}}
 </style>
-<small>复映射实验　/　01</small><h1>向右走过一次，能预测向上吗？</h1>
-<nav><button>① 恒等</button><button>② 镜像</button><button>③ 平方加三</button><button>④ 导数为零</button></nav>
-<p id="eq"></p>
-<span style="color:#64d8ff">━━ 向右的结果</span><span style="color:#ffba72">━━ 向上的结果</span><span>┄┄ 把蓝箭头逆时针转 90°</span>
-<section><article>输入位移 ÷ 步长<canvas></canvas></article><article>输出位移 ÷ 步长<canvas></canvas></article></section>
-<label>步长 h　<b id="num"></b>　·　向左拖动，逐渐缩小</label><input aria-label="步长" type=range min=0 max=300 value=300>
-<button id="play">▶ 缩小步长</button><button id="reset">重置</button>
-<p id="read"></p><p id="note"></p>
-<label>两图都以各自的起点为中心，每格 0.5。圆周表示向各个方向走同样远的一步，亮点标记两支箭头的终点。白色空心圈标出预测位置。用步长作单位，放大率不会被自动缩放掩盖。</label>
+<header><b>复映射　/　两支箭头</b><span>f(z) = 3 + z²</span></header>
+<nav><button>① 移动起点</button><button>② 缩短一步</button><button>③ 换把尺子</button><button>④ 转动方向</button></nav>
+<h1></h1><p id="why"></p>
+<article><svg viewBox="0 0 600 290" role="img" aria-label="蓝色表示输入，橙色表示输出"></svg>
+<div id="numbers"></div><input type="range" min="0" max="1000" value="0" aria-label="演示进度">
+<footer><button id="go">播放</button><button id="back">重置</button><button id="next">下一步 →</button></footer></article>
+<p id="hint"></p>
+<details><summary>怎样读图？</summary>黑点是出发位置，彩色点是走完一步的位置。前两幕只沿实轴向右走，两条轴每格都代表 0.1。第三幕只看输出，把同一段橙线放大。第四幕恢复复平面，两边的右方都是实轴正向，上方都是虚轴正向。<br><a href="方向对照.html">附录 · 方向对照旧实验（需同目录文件）</a></details>
 <script>
-const $=s=>document.querySelector(s),buttons=[...document.querySelectorAll('nav button')],r=$('input'),play=$('#play')
-let mode=0,frame
-function draw(c,map,right){
-c.width=c.height=900;let g=c.getContext('2d');g.translate(450,450);g.scale(210,-210)
-function path(ps,color,w,dash=[]){g.beginPath();for(let p of ps)g.lineTo(...p);g.strokeStyle=color;g.lineWidth=w/210;g.setLineDash(dash);g.stroke();g.setLineDash([])}
-function dot(x,y,a,col,ring=false){g.beginPath();g.arc(x,y,a/210,0,7);g.lineWidth=.018;g.strokeStyle=g.fillStyle=col;ring?g.stroke():g.fill()}
-for(let i=-2;i<=2;i+=.5)for(let k=0;k<2;k++)path(k?[[i,-2],[i,2]]:[[-2,i],[2,i]],i?'#294158':'#66849e',i?1.5:3)
-path(Array.from({length:401},(_,j)=>map(Math.cos(j*Math.PI/200),Math.sin(j*Math.PI/200))),'#74a5be',4)
-function arrow([x,y],color,d=false){path([[0,0],[x,y]],color,d?4:8,d?[14,10]:[]);let a=Math.atan2(y,x),l=Math.min(.105,Math.hypot(x,y)*.32);if(!d)for(let b of [a+.48,a-.48])path([[x,y],[x-l*Math.cos(b),y-l*Math.sin(b)]],color,7);dot(x,y,d?19:8,color,d)}
-let [x,y]=map(1,0);arrow([x,y],'#64d8ff');arrow(map(0,1),'#ffba72');if(right)arrow([-y,x],'white',true);dot(0,0,6,'#fff')
+const $=s=>document.querySelector(s),slider=$('input'),go=$('#go'),nav=[...document.querySelectorAll('nav button')],blue='#137da1',orange='#ce5725',ink='#193743',gray='#587178'
+let scene=0,frame,s
+const lessons=[
+['起点移到 0，像点去了哪里？','蓝线始终向右走 0.2。盯住两条线左端的黑点，刻度固定。','蓝色起点从 0.5 移到 0，橙色起点从 3.25 移到 3。同样走 0.2，输出从走 0.24 变成只走 0.04。'],
+['走一半，输出也只走一半吗？','起点固定在 0 和 3。把蓝线从 0.2 缩到 0.1，比较两条线留下的浅色原长。','蓝线缩成一半，橙线缩成四分之一。继续这样缩，输出长度与输入长度的比值会趋近 0。'],
+['这段 0.01 到底有多长？','锁定输入 0 → 0.1，输出 3 → 3.01。上面留作对照，下面只换尺子。','整把尺从 0.1 换成 0.01，读数从尺长的十分之一变成整把尺长。两端一直是 3 和 3.01。这里 0.01 正好是步长的平方。'],
+['放大后，能看见什么？','输入一步长 0.1，输出一步长 0.01。只转动蓝箭头，观察橙箭头。','蓝箭头从向右转到向上，橙箭头从向右转到向左。放大后看到的是平方留下的方向关系。']]
+const fmt=x=>+x.toFixed(5)
+function line(x,y,a,b,c,w=2){s+='<line x1="'+x+'" y1="'+y+'" x2="'+a+'" y2="'+b+'" stroke="'+c+'" stroke-width="'+w+'"/>'}
+function dot(x,y,c,r=6){s+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>'}
+function txt(x,y,v,c=ink,align='start'){s+='<text x="'+x+'" y="'+y+'" text-anchor="'+align+'" fill="'+c+'">'+v+'</text>'}
+function axis(y,base,a,d,c,label,old){
+txt(14,y-38,label+'　'+fmt(base+a)+' → '+fmt(base+a+d),c)
+line(42,y,558,y,'#becac8')
+for(let j=0;j<=8;j++){let x=44+j*64;line(x,y-8,x,y+9,'#96aaa9');if(j%2===0||j===5)txt(x,y+37,fmt(base+j/10),gray,'middle')}
+let x=44+640*a;if(old)line(x,y,x+640*old,y,c+'40',12)
+line(x,y,x+640*d,y,c,6);dot(x,y,ink,4);dot(x+640*d,y,c,4)
 }
-function render(){
-let h=.8*10**((r.value-300)/100),a=mode===2?1:0
-let M=(x,y)=>mode<2?[x,mode?-y:y]:[a*x+h*(x*x-y*y),a*y+2*h*x*y]
-let [x,y]=M(1,0),[u,v]=M(0,1)
-let cs=document.querySelectorAll('canvas');draw(cs[0],(x,y)=>[x,y],false);draw(cs[1],M,true)
-$('#num').textContent=h.toFixed(4)
-$('#read').textContent='向右的实际输出长度 '+(h*x).toFixed(8)+'　放大率 '+x.toFixed(4)+'　预测偏差 ÷ h = '+Math.hypot(u+y,v-x).toFixed(4)
-$('#eq').textContent=['f(z) = z　起点 0','f(z) = 共轭 z　起点 0','f(z) = z² + 3　起点 0.5，像点 3.25','f(z) = z² + 3　起点 0，像点 3'][mode]
-$('#note').textContent=['蓝箭头转过直角，正好落在橙色箭头上。','蓝箭头完全没变，橙箭头却向下。缩小步长，偏差依旧。','看橙色端点怎样靠近白圈。曲线逐渐变圆，两个方向的放大率都趋近 1。','看右图下方的数值。步长缩小 10 倍，实际输出长度缩小 100 倍，放大率缩小 10 倍。两支箭头都缩向中心。'][mode]
+function ruler(y,t,label){
+let end=60+44*t
+txt(15,y-47,label+'　全长 '+(0.1/t).toFixed(4).replace(/0+$/,''),orange)
+line(60,y,500,y,'#bdd0cb',2)
+for(let j=0;j<=10;j++)line(60+j*44,y,60+j*44,y+(j%5?8:16),gray)
+line(60,y,60,y-12,ink);line(500,y,500,y-12,ink)
+line(60,y,end,y,orange,7);dot(60,y,ink);dot(end,y,orange)
+txt(60,y+42,'3',ink,'middle');txt(end+5,y-14,'3.01',orange,'middle');txt(500,y+42,fmt(3+.1/t),gray,'middle')
 }
-function stop(){cancelAnimationFrame(frame);play.textContent='▶ 缩小步长';frame=0}
-buttons.forEach((b,i)=>b.onclick=()=>{stop();mode=i;buttons.forEach(t=>t.classList.toggle('on',t===b));r.value=300;render()})
-$('#reset').onclick=()=>buttons[mode].click();r.oninput=()=>{stop();render()}
-play.onclick=()=>{if(frame)return stop();if(+r.value===0)r.value=300;let t=performance.now(),v=+r.value;play.textContent='暂停';function tick(now){r.value=Math.max(0,v-(now-t)/22);render();if(+r.value)frame=requestAnimationFrame(tick);else stop()}frame=requestAnimationFrame(tick)}
-buttons[0].click()
+function arrow(x,t,c,label,unit){
+let y=150,a=x+86*Math.cos(t),b=y-86*Math.sin(t)
+txt(x,28,label,c,'middle');line(x-109,y,x+109,y,'#bccdc9');line(x,y-106,x,y+106,'#bccdc9')
+s+='<circle cx="'+x+'" cy="150" r="86" stroke="'+c+'" stroke-opacity=".28" fill="none" stroke-dasharray="5 5"/>'
+s+='<path d="M '+(x+86)+' 150 A 86 86 0 0 0 '+a+' '+b+'" stroke="'+c+'" stroke-width="3" fill="none"/>'
+line(x,y,a,b,c,5);for(let q of [t+.45,t-.45])line(a,b,a-15*Math.cos(q),b+15*Math.sin(q),c,5);dot(x,y,ink);txt(x,283,unit,gray,'middle')
+}
+function draw(){
+s='';let p=slider.value/1000,m
+if(scene<2){
+let a=scene?0:.5*(1-p),h=scene?.2-.1*p:.2,d=2*a*h+h*h
+axis(80,0,a,h,blue,'输入',scene?.2:0);axis(220,3,a*a,d,orange,'输出',scene?.04:0)
+m='步长 '+fmt(h)+'　输出长度 '+fmt(d)+'　比值 '+fmt(d/h)
+}else if(scene===2){
+ruler(74,1,'原尺');ruler(215,1+9*p,'新尺');m='实际长度 0.01　下图占尺长的 '+fmt(.1+.9*p)+' 倍'
+}else{
+arrow(150,p*Math.PI/2,blue,'输入 · 以 0 为中心','半径 0.1');arrow(450,p*Math.PI,orange,'输出 · 以 3 为中心','半径 0.01')
+m='输入转过 '+fmt(90*p)+'°　输出转过 '+fmt(180*p)+'°'}
+$('svg').innerHTML=s;$('#numbers').textContent=m;$('#hint').textContent=p===1?lessons[scene][2]:'先猜一猜，再播放。也可以拖动进度条，来回比较。'
+}
+function stop(){cancelAnimationFrame(frame);frame=0;go.textContent=+slider.value===1000?'重播':'播放'}
+function select(i){scene=i;slider.value=0;stop();nav.forEach((b,j)=>b.classList.toggle('active',j===i));$('h1').textContent=lessons[i][0];$('#why').textContent=lessons[i][1];$('#next').textContent=i===3?'回到开头':'下一步 →';draw()}
+nav.forEach((b,i)=>b.onclick=()=>select(i));$('#next').onclick=()=>select((scene+1)%4);$('#back').onclick=()=>select(scene);slider.oninput=()=>{stop();draw()}
+go.onclick=()=>{if(frame)return stop();let start=performance.now(),v=+slider.value%1000;go.textContent='暂停';function run(t){slider.value=Math.min(1000,v+(t-start)/4);draw();if(+slider.value<1000)frame=requestAnimationFrame(run);else stop()}frame=requestAnimationFrame(run)}
+select(0)
 </script></html>

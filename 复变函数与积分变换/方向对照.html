@@ -1,0 +1,41 @@
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>两支箭头 · 复映射实验</title>
+<style>
+*{box-sizing:border-box}body{background:#101c2b;color:#eef5ff;font:16px/1.6 system-ui;margin:auto;padding:4vw;max-width:1000px}small,label{color:#aec5d9}small{letter-spacing:3px}h1{font-size:clamp(22px,4vw,36px);margin:6px 0 18px}button{font:inherit;color:inherit;background:#203249;border:1px solid #40546c;border-radius:9px;padding:7px 13px;margin:3px;cursor:pointer}button.on,#play{background:#a2eedb;color:#102934}section{display:flex;gap:12px;margin:16px 0}article{background:#17283c;border-radius:15px;width:50%;padding:12px;text-align:center}canvas{width:100%;display:block}span{display:inline-block;margin-right:14px}input{accent-color:#73e3cd;width:100%}strong{color:#fdd38c}p{margin:10px 0}#read{font:16px/1.8 monospace;color:#a2eedb} @media(max-width:600px){article{padding:4px;font-size:13px}section{gap:4px}body{font-size:14px}}
+</style>
+<small>复映射实验　/　01</small><h1>向右走过一次，能预测向上吗？</h1>
+<nav><button>① 恒等</button><button>② 镜像</button><button>③ 平方加三</button><button>④ 导数为零</button></nav>
+<p id="eq"></p>
+<span style="color:#64d8ff">━━ 向右的结果</span><span style="color:#ffba72">━━ 向上的结果</span><span>┄┄ 把蓝箭头逆时针转 90°</span>
+<section><article>输入位移 ÷ 步长<canvas></canvas></article><article>输出位移 ÷ 步长<canvas></canvas></article></section>
+<label>步长 h　<b id="num"></b>　·　向左拖动，逐渐缩小</label><input aria-label="步长" type=range min=0 max=300 value=300>
+<button id="play">▶ 缩小步长</button><button id="reset">重置</button>
+<p id="read"></p><p id="note"></p>
+<label>两图都以各自的起点为中心，每格 0.5。圆周表示向各个方向走同样远的一步，亮点标记两支箭头的终点。白色空心圈标出预测位置。用步长作单位，放大率不会被自动缩放掩盖。</label>
+<script>
+const $=s=>document.querySelector(s),buttons=[...document.querySelectorAll('nav button')],r=$('input'),play=$('#play')
+let mode=0,frame
+function draw(c,map,right){
+c.width=c.height=900;let g=c.getContext('2d');g.translate(450,450);g.scale(210,-210)
+function path(ps,color,w,dash=[]){g.beginPath();for(let p of ps)g.lineTo(...p);g.strokeStyle=color;g.lineWidth=w/210;g.setLineDash(dash);g.stroke();g.setLineDash([])}
+function dot(x,y,a,col,ring=false){g.beginPath();g.arc(x,y,a/210,0,7);g.lineWidth=.018;g.strokeStyle=g.fillStyle=col;ring?g.stroke():g.fill()}
+for(let i=-2;i<=2;i+=.5)for(let k=0;k<2;k++)path(k?[[i,-2],[i,2]]:[[-2,i],[2,i]],i?'#294158':'#66849e',i?1.5:3)
+path(Array.from({length:401},(_,j)=>map(Math.cos(j*Math.PI/200),Math.sin(j*Math.PI/200))),'#74a5be',4)
+function arrow([x,y],color,d=false){path([[0,0],[x,y]],color,d?4:8,d?[14,10]:[]);let a=Math.atan2(y,x),l=Math.min(.105,Math.hypot(x,y)*.32);if(!d)for(let b of [a+.48,a-.48])path([[x,y],[x-l*Math.cos(b),y-l*Math.sin(b)]],color,7);dot(x,y,d?19:8,color,d)}
+let [x,y]=map(1,0);arrow([x,y],'#64d8ff');arrow(map(0,1),'#ffba72');if(right)arrow([-y,x],'white',true);dot(0,0,6,'#fff')
+}
+function render(){
+let h=.8*10**((r.value-300)/100),a=mode===2?1:0
+let M=(x,y)=>mode<2?[x,mode?-y:y]:[a*x+h*(x*x-y*y),a*y+2*h*x*y]
+let [x,y]=M(1,0),[u,v]=M(0,1)
+let cs=document.querySelectorAll('canvas');draw(cs[0],(x,y)=>[x,y],false);draw(cs[1],M,true)
+$('#num').textContent=h.toFixed(4)
+$('#read').textContent='向右的实际输出长度 '+(h*x).toFixed(8)+'　放大率 '+x.toFixed(4)+'　预测偏差 ÷ h = '+Math.hypot(u+y,v-x).toFixed(4)
+$('#eq').textContent=['f(z) = z　起点 0','f(z) = 共轭 z　起点 0','f(z) = z² + 3　起点 0.5，像点 3.25','f(z) = z² + 3　起点 0，像点 3'][mode]
+$('#note').textContent=['蓝箭头转过直角，正好落在橙色箭头上。','蓝箭头完全没变，橙箭头却向下。缩小步长，偏差依旧。','看橙色端点怎样靠近白圈。曲线逐渐变圆，两个方向的放大率都趋近 1。','看右图下方的数值。步长缩小 10 倍，实际输出长度缩小 100 倍，放大率缩小 10 倍。两支箭头都缩向中心。'][mode]
+}
+function stop(){cancelAnimationFrame(frame);play.textContent='▶ 缩小步长';frame=0}
+buttons.forEach((b,i)=>b.onclick=()=>{stop();mode=i;buttons.forEach(t=>t.classList.toggle('on',t===b));r.value=300;render()})
+$('#reset').onclick=()=>buttons[mode].click();r.oninput=()=>{stop();render()}
+play.onclick=()=>{if(frame)return stop();if(+r.value===0)r.value=300;let t=performance.now(),v=+r.value;play.textContent='暂停';function tick(now){r.value=Math.max(0,v-(now-t)/22);render();if(+r.value)frame=requestAnimationFrame(tick);else stop()}frame=requestAnimationFrame(tick)}
+buttons[0].click()
+</script></html>
